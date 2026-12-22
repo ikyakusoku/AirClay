@@ -1,0 +1,30 @@
+AirClay 0.1.0 — Third-party notices
+
+Copyright (c) 2026 ikyakusoku. All rights reserved for original AirClay work.
+Bundled third-party works remain subject to their respective terms. The accompanying
+license texts are in public/licenses in the source tree. Open the license
+links in the studio's guide to view them offline in the Windows build.
+
+Three.js r180 and its model loaders and exporters — MIT
+https://github.com/mrdoob/three
+License text: three.txt
+
+Lucide 0.545.0 and portions of Feather — ISC and MIT
+https://github.com/lucide-icons/lucide
+License text: lucide.txt
+
+Manrope variable Latin font, distributed by Fontsource — SIL OFL 1.1
+https://github.com/googlefonts/manrope
+License text: manrope.txt
+
+MediaPipe Tasks Vision 0.10.21 and its WebAssembly runtime — Apache 2.0
+https://github.com/google-ai-edge/mediapipe
+The JavaScript runtime is bundled and minified with AirClay's web worker.
+License text: Apache-2.0.txt
+
+Google MediaPipe Hand Landmarker (float16, revision 1)
+https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker
+https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+Unmodified hand detector and landmark model supplied by Google. Distributed
+with the MediaPipe Apache 2.0 notice. SHA-256 of the original model bundle:
+fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1

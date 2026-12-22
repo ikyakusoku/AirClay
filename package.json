@@ -1,0 +1,42 @@
+{
+  "name": "airclay",
+  "private": true,
+  "version": "0.1.0",
+  "license": "UNLICENSED",
+  "author": "ikyakusoku",
+  "repository": "github:ikyakusoku/AirClay",
+  "type": "module",
+  "scripts": {
+    "prepare:vision": "node scripts/vision.mjs && node scripts/meshes.mjs",
+    "predev": "npm run prepare:vision",
+    "dev": "vite --host 127.0.0.1",
+    "prebuild": "npm run prepare:vision",
+    "build": "tsc --noEmit && vite build",
+    "start": "node scripts/serve.mjs",
+    "pretest": "node scripts/meshes.mjs",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test:e2e": "playwright test",
+    "package:win": "npm run build -- --outDir .local/windows-web && node scripts/package-windows.mjs",
+    "test:win": "node scripts/test-windows.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.2.5",
+    "@mediapipe/tasks-vision": "0.10.21",
+    "lucide": "^0.545.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.4",
+    "@types/three": "0.180.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.0",
+    "@playwright/test": "1.58.2"
+  },
+  "overrides": {
+    "rollup": "4.59.0",
+    "esbuild": "0.27.4"
+  },
+  "engines": {
+    "node": ">=22.14.0"
+  }
+}

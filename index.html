@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="airclay-version" content="0.1.0"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <meta name="theme-color" content="#f6f4ef"/>
+  <title>AirClay · 手势雕塑工作台</title>
+  <link rel="icon" type="image/svg+xml" href="/mark.svg">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="/mark.svg" alt="" width="38" height="38">AirClay</div>
+    <span class="divide"></span>
+    <button class="project" id="rename" title="重命名"><span id="title">未命名作品</span><i data-i="pencil"></i></button>
+    <input id="name" maxlength="40" aria-label="作品名称" hidden>
+    <span id="saved" title="自动保存在当前浏览器"><i data-i="saved"></i><span>已保存</span></span>
+    <div class="history">
+      <button id="undo" aria-label="撤销" title="撤销  Ctrl+Z" disabled><i data-i="undo"></i></button>
+      <button id="redo" aria-label="重做" title="重做  Ctrl+Y" disabled><i data-i="redo"></i></button>
+      <span class="divide"></span>
+      <button id="reset" aria-label="重置泥坯" title="重置当前泥坯"><i data-i="reset"></i></button>
+    </div>
+    <div class="actions">
+      <button id="help" class="labeled" aria-label="操作指南"><i data-i="help"></i><span>操作指南</span></button>
+      <button id="export" class="labeled dark" aria-expanded="false" aria-label="导出模型"><i data-i="download"></i><span>导出</span><i data-i="down"></i></button>
+      <div id="menu" class="panel" hidden>
+        <button data-format="glb">GLB <small>含泥料颜色</small></button>
+        <button data-format="obj">OBJ <small>三角网格</small></button>
+        <button data-format="stl">STL <small>二进制网格</small></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div id="stage">
+      <canvas id="view" aria-label="三维泥塑工作区"></canvas>
+      <div id="brush0" class="cursor" hidden><span></span></div>
+      <div id="brush1" class="cursor" hidden><span></span></div>
+      <button id="release-palms" hidden>全部松开 <kbd>空格</kbd></button>
+      <div id="loading">正在准备泥坯…</div>
+      <div id="hint" role="status" hidden></div>
+      <div id="orbit-guide" role="status" hidden></div>
+    </div>
+    <div class="viewbar">
+      <button id="home" title="视图复位  F" aria-label="视图复位"><i data-i="focus"></i></button>
+      <button id="grid" title="显示网格  G" aria-label="显示网格" aria-pressed="true"><i data-i="grid"></i></button>
+      <button id="full" title="全屏" aria-label="切换全屏"><i data-i="full"></i></button>
+    </div>
+    <nav class="tools panel" id="tools" aria-label="雕刻工具">
+      <button id="detail-toggle" aria-label="精修" aria-controls="details" aria-expanded="false"></button>
+      <div id="details" class="panel" role="group" aria-label="精修笔刷" hidden>
+        <strong>精修笔刷</strong>
+        <p>鼠标左键或食指与拇指捏合</p>
+      </div>
+    </nav>
+    <div id="axes" aria-hidden="true">
+      <svg width="84" height="84" viewBox="-42 -42 84 84">
+        <g fill="#c46747" stroke="#c46747"><path/><circle r="3"/><text>X</text></g>
+        <g fill="#7a9467" stroke="#7a9467"><path/><circle r="3"/><text>Y</text></g>
+        <g fill="#6b8bab" stroke="#6b8bab"><path/><circle r="3"/><text>Z</text></g>
+        <circle r="3.3" fill="#958c7f" stroke="#f3f0eb"/>
+      </svg>
+    </div>
+    <section class="bases panel" aria-label="切换泥坯">
+      <strong>泥坯</strong>
+      <div id="presets"></div>
+      <span class="divide"></span>
+      <button id="import" title="导入模型 · OBJ / STL" aria-label="导入模型"><i data-i="plus"></i></button>
+      <input type="file" accept=".obj,.stl" id="file" hidden>
+    </section>
+    <aside>
+      <section class="panel hands" id="hands">
+        <h2><i data-i="hand"></i>手势控制 <span id="live"><b></b><span>未开启</span></span></h2>
+        <div id="preview">
+          <div id="drawing" role="img" aria-label="手掌对准泥面，弯曲四指抓住，伸直松开"></div>
+          <video id="video" muted playsinline hidden></video>
+          <canvas id="skeleton" width="480" height="270" hidden></canvas>
+          <span class="corners"></span>
+          <button id="demo" aria-label="观看捏泥演示"><i data-i="play"></i>演示</button>
+          <div id="cam-info" hidden></div>
+        </div>
+        <button id="camera" class="labeled accent"><i data-i="camera"></i><span>开启摄像头</span></button>
+        <div id="turn-setting" hidden>
+          <label for="turn-speed">旋转灵敏度<output id="turn-speedValue"></output></label>
+          <input type="range" id="turn-speed" min="40" max="200" step="10" value="100" aria-label="旋转灵敏度">
+        </div>
+        <div class="privacy"><i data-i="shield"></i>仅在本机识别，画面不上传</div>
+      </section>
+      <section class="panel settings">
+        <h2><i data-i="settings"></i>笔刷设置</h2>
+        <div class="setting">
+          <label for="radius">大小<output id="radiusValue"></output></label>
+          <input id="radius" type="range" min="16" max="164" value="72" aria-label="笔刷大小">
+        </div>
+        <div class="setting">
+          <label for="power">力度<output id="powerValue"></output></label>
+          <input id="power" type="range" min="5" max="100" value="65" aria-label="笔刷力度">
+        </div>
+        <label class="sym" for="sym">左右对称<input id="sym" type="checkbox" role="switch"></label>
+        <div class="colors">
+          <label>泥料颜色<span id="material-name"></span></label>
+          <div id="swatches"></div>
+        </div>
+      </section>
+    </aside>
+    <button id="drawer" class="panel" aria-label="开关设置"><i data-i="settings"></i>手势与笔刷</button>
+  </main>
+  <footer>
+    <div class="stats"><i data-i="mesh"></i><span id="verts">—</span> 顶点 <span class="dot">·</span> <span id="faces">—</span> 面</div>
+    <div class="shortcuts" id="shortcuts"><span><i data-i="left"></i>左键雕刻</span><span><i data-i="right"></i>右键旋转</span><span><i data-i="wheel"></i>滚轮缩放</span></div>
+    <div class="zoom"><button id="out" aria-label="缩小"><i data-i="minus"></i></button><button id="zoom" title="还原缩放">100%</button><button id="in" aria-label="放大"><i data-i="plus"></i></button></div>
+  </footer>
+  <dialog id="guide">
+    <div class="dialog-head"><h2>操作指南</h2><button aria-label="关闭" id="close"><i data-i="close"></i></button></div>
+    <h3>用手掌塑形</h3>
+    <p><strong>抓住</strong>　先伸直手指，把掌心圆点对准泥面。四指弯成握球状，留出掌心空隙，看到「已抓住」就能带动这块泥。</p>
+    <p><strong>塑形</strong>　保持弯曲，往镜头推就压入，往自己身边带就拉出。沿屏幕上下左右拖动也能拉伸。两只手用同一套动作，可以同时压两处，也可以一手压、一手拉。</p>
+    <p><strong>松开</strong>　把四指伸直，手可以停在原地。圆圈旁显示「已松开」后再移动。每只手单独松开，按空格或点「全部松开」可以立即放开两处。</p>
+    <p><strong>旋转视角</strong>　先松开泥面。任意一只手握拳，另一只手自然左右或上下摆动。预览中绿色是握拳手，蓝色是控制方向的手。松拳即停，重新握拳可接着转。摄像头下方可以调节旋转灵敏度。</p>
+    <p><strong>精修</strong>　平时用「掌塑」就能推、拉和挤压。刻细节时点「精修」，用食指定位，拇指与食指捏合，或用鼠标左键。捏拉可以做窄泥脊，堆起和按压可以连续画出凸线和凹槽。按 0 回到掌塑。</p>
+    <h3>用鼠标或触控笔</h3>
+    <p>左键拖动拉伸，松开左键定型。用「掌塑」时按住 Alt 向上拖拉出、向下拖压入。右键或空白处拖动旋转，滚轮缩放，Shift 临时抚平。</p>
+    <div class="keys">
+      <span>切换工具</span><kbd>0 – 6</kbd><span>调整大小</span><kbd>[ &nbsp; ]</kbd>
+      <span>撤销 / 重做</span><kbd>Ctrl Z / Y</kbd><span>视图复位</span><kbd>F</kbd>
+    </div>
+    <p class="note">切换泥坯、导入和重置也可以撤销。浏览器只保留最近一件作品，重要模型请先导出。</p>
+    <p class="credits">AirClay 0.1.0　© 2026 ikyakusoku　<a href="/licenses/THIRD_PARTY_NOTICES.txt" target="_blank" rel="noopener">第三方声明</a><br>
+      <a href="/licenses/three.txt" target="_blank" rel="noopener">Three.js</a>　<a href="/licenses/lucide.txt" target="_blank" rel="noopener">Lucide</a>　<a href="/licenses/manrope.txt" target="_blank" rel="noopener">Manrope</a>　<a href="/licenses/Apache-2.0.txt" target="_blank" rel="noopener">MediaPipe</a></p>
+  </dialog>
+  <dialog id="lesson">
+    <div class="dialog-head">
+      <h2>捏泥演示</h2><button id="dismiss" aria-label="关闭演示"><i data-i="close"></i></button>
+    </div>
+    <div id="examples" role="group" aria-label="选择示范动作">
+      <button data-move="pull" aria-pressed="true">抓住拉伸</button>
+      <button data-move="push" aria-pressed="false">局部按压</button>
+      <button data-move="both" aria-pressed="false">一压一拉</button>
+    </div>
+    <div class="demo-space">
+      <canvas id="demo-view"></canvas>
+      <svg id="tips" aria-hidden="true"></svg>
+    </div>
+    <p id="instruction">正在准备示范泥坯…</p>
+    <div class="playbar">
+      <button id="pause" aria-label="暂停演示"></button>
+      <input type="range" min="0" max="7000" value="0" id="time" aria-label="演示进度">
+    </div>
+    <small>模拟手势驱动实时网格 · 不使用摄像头，不改动当前作品</small>
+  </dialog>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

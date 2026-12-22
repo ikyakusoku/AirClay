@@ -1,0 +1,24 @@
+node_modules/
+dist/
+public/vision/
+public/shapes/
+test-results/
+playwright-report/
+*.log
+.local/
+release/
+public/licenses/THIRD_PARTY_NOTICES.txt
+.env*
+*.pfx
+*.key
+*.user
+*.suo
+Thumbs.db
+Desktop.ini
+# Old local prototype captures
+docs/palm-squeeze.png
+docs/palm-sweep.png
+docs/push.png
+docs/squeeze.png
+docs/studio.png
+public/gesture.svg
